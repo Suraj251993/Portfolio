@@ -1,5 +1,5 @@
 ---
-title: IRL to URL – URL to IRL  - The Measurement Challenge That Could Redefine
+title: IRL to URL Vs URL to IRL  - The Measurement Challenge That Could Redefine
   OOH, DOOH and AdTech in 2027
 status: published
 date: 2026-12-03
