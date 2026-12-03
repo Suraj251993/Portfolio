@@ -143,13 +143,19 @@ The intention is not to replace existing platforms or measurement providers. It 
 
 A solution must be practical. It cannot require every stakeholder to replace its existing technology.
 
-Stakeholder	Proposed adoption
-Media owners	Standardised play logs, uptime and inventory data
-DSPs and SSPs	Campaign identifiers and delivery reconciliation
-Data providers	Data provenance, coverage and privacy documentation
-Measurement partners	Transparent methodology and independent validation
-Advertisers and agencies	Outcome contracts and agreed measurement designs
-Retailers	Aggregated footfall and sales evidence
+Stakeholder	- Proposed adoption
+
+Media owners	- Standardised play logs, uptime and inventory data
+
+DSPs and SSPs	- Campaign identifiers and delivery reconciliation
+
+Data providers	- Data provenance, coverage and privacy documentation
+
+Measurement partners	- Transparent methodology and independent validation
+
+Advertisers and agencies	- Outcome contracts and agreed measurement designs
+
+Retailers	- Aggregated footfall and sales evidence
 
 I would also encourage a hybrid commercial model.
 
@@ -163,12 +169,18 @@ The objective should be better accountability, not transferring all campaign ris
 
 I see 2026 as the year of strengthening measurement foundations and 2027 as an opportunity to make those foundations commercially meaningful.
 
-Area	2026	2027 direction
-Measurement	Stronger standards	Wider adoption and comparability
-Attribution	More cross-channel experiments	Consistent incrementality measurement
-Privacy	Governance preparation	Stronger compliance and trusted data use
-Technology	Data integration and clean rooms	Evidence-based automated optimisation
-Commercial model	Inventory-led buying	Greater focus on verified outcomes
+Area	- 2026	- 2027 direction
+
+Measurement	- Stronger standards	- Wider adoption and comparability
+
+Attribution	- More cross-channel experiments	- Consistent incrementally measurement
+
+Privacy	- Governance preparation	- Stronger compliance and trusted data use
+
+Technology	- Data integration and clean rooms	- Evidence-based automated optimisation
+
+Commercial model	- Inventory-led buying	- Greater focus on verified outcomes
+
 
 This is an industry outlook, not a guarantee that every market will adopt these practices within a year.
 
