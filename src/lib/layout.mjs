@@ -114,6 +114,7 @@ export function siteHeader(ctx, current) {
       <ul class="site-nav__list" role="list">
         ${site.nav.map((item) => html`<li><a href="${ctx.href(item.href)}"${item.href === current ? raw(' aria-current="page"') : ''}>${item.label}</a></li>`)}
       </ul>
+      ${ctx.mode === 'prod' ? html`<button class="site-nav__contact site-nav__subscribe" type="button" data-subscribe-open hidden>Subscribe</button>` : ''}
       <a class="site-nav__contact" href="${ctx.href('contact')}"${current === 'contact' ? raw(' aria-current="page"') : ''}>Contact</a>
     </nav>
   </div>
