@@ -575,6 +575,10 @@ a { color: inherit; }
   html:not(.js) .site-header__inner { flex-wrap: wrap; }
   body.nav-open { overflow: hidden; }
   body.nav-open .site-header { --fg: var(--on-paper); --muted: var(--on-paper-muted); background: var(--paper); }
+  /* The header's blur (backdrop-filter) makes it the box a fixed element is
+     measured against, which squeezed the open menu into the header's 4rem
+     height. The menu has a solid background, so the blur isn't needed then. */
+  body.nav-open .site-header { -webkit-backdrop-filter: none; backdrop-filter: none; }
   body.nav-open .site-header .wordmark::before { background: var(--clay); }
 }
 
@@ -2583,3 +2587,28 @@ html:not(.js) .reader__bar, html:not(.js) .reader__thumbs, html:not(.js) .reader
 .subscribe-band__form { margin-top: 0; }
 .subscribe-band .sub__msg, .subscribe-band .sub__privacy { margin-top: 0.75rem; }
 @media (max-width: 52rem) { .subscribe-band__grid { grid-template-columns: 1fr; } }
+
+/* Subscribe in the main navigation (opens the email updates card) */
+.site-nav__subscribe {
+  border: 0;
+  background: none;
+  cursor: pointer;
+  color: var(--accent);
+}
+.site-nav__subscribe:hover { color: var(--fg); }
+@media (max-width: 52rem) {
+  .site-nav__subscribe {
+    display: flex;
+    width: 100%;
+    font-family: var(--font-display);
+    font-size: var(--step-3);
+    letter-spacing: -0.01em;
+    text-transform: none;
+    text-align: left;
+    color: var(--rose);
+    padding-block: 0.7rem;
+    border-bottom: 1px solid var(--paper-rule);
+  }
+  .site-nav__subscribe[hidden] { display: none !important; }
+}
+.site-nav__subscribe[hidden] { display: none !important; }

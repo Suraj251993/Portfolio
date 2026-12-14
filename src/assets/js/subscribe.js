@@ -99,7 +99,15 @@
     const msg = form.parentElement.querySelector('[data-subscribe-msg]');
     wire(form, msg);
   });
-  document.querySelectorAll('[data-subscribe-open]').forEach((b) => { b.hidden = false; b.addEventListener('click', () => show({ focus: true })); });
+  document.querySelectorAll('[data-subscribe-open]').forEach((b) => {
+    b.hidden = false;
+    b.addEventListener('click', () => {
+      // From the mobile menu: close the menu first, then open the card.
+      const toggle = document.querySelector('.menu-toggle[aria-expanded="true"]');
+      if (toggle) toggle.click();
+      show({ focus: true });
+    });
+  });
 
   if (!quiet()) {
     setTimeout(() => {
