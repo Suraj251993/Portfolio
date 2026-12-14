@@ -171,6 +171,28 @@ export default function home(ctx) {
   </div>
 </section>
 
+${ctx.mode === 'prod' ? html`<section class="band band--paper band--tight subscribe-band" id="subscribe" aria-labelledby="subscribe-title">
+  <div class="wrap">
+    <div class="subscribe-band__grid">
+      <div>
+        <p class="label">Email updates</p>
+        <h2 class="h-item" id="subscribe-title">Stay Updated with My Latest Work</h2>
+        <p class="subscribe-band__text">Get an email whenever I publish new articles, industry research, insights and professional content on AdTech, MarTech, OOH, DOOH and emerging technology.</p>
+      </div>
+      <div>
+        <form class="sub__form subscribe-band__form" data-subscribe-form novalidate>
+          <label class="visually-hidden" for="home-sub-email">Email address</label>
+          <input id="home-sub-email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com" required maxlength="254">
+          <div class="sub__hp" aria-hidden="true"><label for="home-sub-website">Leave this empty</label><input id="home-sub-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+          <button class="btn" type="submit">Subscribe</button>
+        </form>
+        <p class="sub__msg" role="status" aria-live="polite" data-subscribe-msg></p>
+        <p class="sub__privacy">You’ll be asked to confirm. Every email has a one-click unsubscribe link.</p>
+      </div>
+    </div>
+  </div>
+</section>` : ''}
+
 <section class="band band--night-2" id="magazine" aria-labelledby="mag-title">
   <div class="wrap">
     <div class="grid feature-mag__grid">

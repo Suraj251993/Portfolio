@@ -168,7 +168,8 @@ ${page.body}
 ${siteFooter(ctx)}
 </div>
 <script src="${ctx.asset('assets/js/site.js')}" defer></script>
-${(page.scripts || []).map((s) => html`<script src="${ctx.asset(s)}" defer></script>`)}`);
+${(page.scripts || []).map((s) => html`<script src="${ctx.asset(s)}" defer></script>`)}
+${ctx.mode === 'prod' && !page.noSubscribe && page.id !== 'notfound' ? html`<script src="${ctx.asset('assets/js/subscribe.js')}" defer></script>` : ''}`);
 
   if (ctx.mode === 'artifact' && ctx.outPath === 'index.html') {
     return `${headHtml}\n${bodyHtml}\n`;

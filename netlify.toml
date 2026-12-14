@@ -23,6 +23,14 @@
   # domain. To pin it yourself, set SITE_URL under Project configuration →
   # Environment variables, e.g. https://www.example.com.
 
+# Books, Book Management and email subscriptions run as Netlify Functions
+# (netlify/functions/, served under /api/...) and keep their data in Netlify
+# Blobs. Nothing here changes the build or the published files. Setup and
+# settings: docs/BOOKS-AND-SUBSCRIPTIONS.md.
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+
 # The Content-Security-Policy is set by each page itself (a meta tag written by
 # the build), so the content manager at /admin can load its editor. See
 # contentSecurityPolicy() in src/lib/layout.mjs.
