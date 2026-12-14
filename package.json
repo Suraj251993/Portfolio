@@ -16,7 +16,10 @@
     "og": "node scripts/make-social-images.mjs",
     "assets": "node scripts/prepare-assets.mjs --src ./originals",
     "check:live": "node scripts/check-live.mjs",
-    "test": "node --test scripts/check-live.test.mjs"
+    "test": "node --test scripts/check-live.test.mjs scripts/functions.test.mjs"
+  },
+  "dependencies": {
+    "@netlify/blobs": "^11.1.13"
   },
   "devDependencies": {
     "playwright": "^1.47.0",
