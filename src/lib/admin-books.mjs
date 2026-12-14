@@ -108,6 +108,18 @@ export function adminBooksPage(site) {
         </table>
         <p class="muted" data-bm-empty hidden>No books yet. Use “Add a new book”.</p>
       </div>
+
+      <section class="bm-email" aria-labelledby="bm-email-title">
+        <h2 class="h-item" id="bm-email-title">Email check</h2>
+        <p class="small muted">Checks the email settings for subscriptions and notifications, and sends a test email.</p>
+        <p class="bm-email__status" data-bm-email-status>Checking…</p>
+        <form class="bm-email__form" data-bm-email-form novalidate>
+          <label class="visually-hidden" for="bm-test-to">Send a test email to</label>
+          <input id="bm-test-to" name="to" type="email" placeholder="you@example.com" autocomplete="email">
+          <button class="btn btn--ghost" type="submit">Send test email</button>
+        </form>
+        <p class="form__status" role="status" aria-live="polite" data-bm-email-result></p>
+      </section>
     </div>
   </div>
 </main>

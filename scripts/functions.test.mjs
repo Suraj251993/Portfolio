@@ -342,3 +342,15 @@ test('people who subscribe after something was published are not sent it later',
   await deliver(s, { unsubscribeBase: 'https://example.com' });
   assert.equal(mail.sent.length, 0);
 });
+
+test('without an API key, a live or preview deploy reports the failure instead of pretending to send', async () => {
+  setTransport(null);
+  const { sendEmail } = await import('../netlify/functions/lib/email.mjs');
+  const before = process.env.CONTEXT;
+  process.env.CONTEXT = 'deploy-preview';
+  delete process.env.RESEND_API_KEY;
+  const r = await sendEmail({ to: 'a@example.com', subject: 's', text: 't', html: 'h' });
+  assert.equal(r.ok, false);
+  assert.match(r.error, /RESEND_API_KEY/);
+  if (before === undefined) delete process.env.CONTEXT; else process.env.CONTEXT = before;
+});

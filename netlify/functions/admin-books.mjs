@@ -12,6 +12,8 @@ import { requireAdmin } from './lib/auth.mjs';
 import { allBooks, createBook, updateBook, deleteBook, reorderBooks, ensureSeeded, BookError, coverUrl } from './lib/books.mjs';
 import { seedCoverLoader } from './lib/seed-loader.mjs';
 import { recordOne } from './lib/notify.mjs';
+import { emailStatus, sendEmail } from './lib/email.mjs';
+import { normaliseEmail } from './lib/subscribers.mjs';
 import { triggerDelivery } from './lib/trigger.mjs';
 
 const FIELDS = ['title', 'subtitle', 'author', 'description', 'purchaseUrl', 'status', 'order'];
@@ -68,6 +70,19 @@ export default async (req, context) => {
       return new Response(res.data, { headers: { 'Content-Type': res.metadata?.type || 'application/octet-stream', 'Cache-Control': 'private, max-age=3600', 'X-Content-Type-Options': 'nosniff' } });
     }
 
+    // Email check: settings, Resend's view of the domain, and a test send.
+    if (path === '/api/admin/books/email-check' && req.method === 'GET') return json({ ok: true, ...(await emailStatus()) });
+    if (path === '/api/admin/books/email-check' && req.method === 'POST') {
+      const body = await req.json().catch(() => ({}));
+      const to = normaliseEmail(body.to);
+      if (!to) return fail(400, 'Enter a valid email address for the test.');
+      const r = await sendEmail({
+        to, subject: 'Test email from your website', idempotencyKey: `test-${Date.now()}`,
+        text: 'This is a test from Book Management. If you can read it, email from the website works.',
+        html: '<p>This is a test from Book Management. If you can read it, email from the website works.</p>',
+      });
+      return json({ ok: r.ok, sent: r.ok, id: r.id || '', test: Boolean(r.test), error: r.error || '', status: r.status || 0 }, r.ok ? 200 : 502);
+    }
     if (path === '/api/admin/books' && req.method === 'GET') {
       return json({ ok: true, user: auth.login, books: ((await allBooks(s)) || []).map(adminView) });
     }

@@ -15,7 +15,7 @@ export default async (req, context) => {
 
   // Spam protection: bots fill the hidden "website" field or submit instantly.
   // They get the normal answer, so they learn nothing, and nothing is stored.
-  if (String(body?.website || '').trim() || Number(body?.elapsed || 0) < 2000) return json(OK);
+  if (String(body?.website || '').trim() || Number(body?.elapsed || 0) < 800) return json(OK);
 
   if (!normaliseEmail(body?.email)) return fail(400, 'Please enter a valid email address.');
   const s = stores(context);

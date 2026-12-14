@@ -205,6 +205,40 @@
     } catch (err) { say(err.message, 'error'); }
   }
 
+  // ---------- Email check ----------
+
+  const emailStatus = $('[data-bm-email-status]');
+  const emailResult = $('[data-bm-email-result]');
+  async function checkEmail() {
+    try {
+      const d = await api(`${API}/email-check`);
+      const parts = [];
+      parts.push(d.keySet ? 'Resend API key: set.' : 'Resend API key: NOT available to this deploy.');
+      parts.push(`Sender: ${d.from}.`);
+      if (d.domains) parts.push(d.domains.length ? `Resend domains: ${d.domains.map((x) => `${x.name} (${x.status})`).join(', ')}.` : 'Resend has no domains on this account.');
+      if (d.note) parts.push(d.note);
+      parts.push(`Deploy: ${d.context}.`);
+      emailStatus.textContent = parts.join(' ');
+    } catch (err) { emailStatus.textContent = err.message; }
+  }
+  $('[data-bm-email-form]').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const to = e.target.elements.to.value.trim();
+    emailResult.dataset.tone = 'draft';
+    emailResult.textContent = 'Sending…';
+    try {
+      const res = await fetch(`${API}/email-check`, { method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ to }) });
+      const d = await res.json().catch(() => ({}));
+      if (!d.sent) throw new Error(d.error ? `Not sent. ${d.error}${d.status ? ` (Resend HTTP ${d.status})` : ''}` : 'Not sent.');
+      emailResult.dataset.tone = 'ok';
+      emailResult.textContent = d.test ? 'Test mode: no API key, so the email was only written to the log.' : `Sent (Resend id ${d.id}). Check the inbox and the spam folder.`;
+    } catch (err) {
+      emailResult.dataset.tone = 'error';
+      emailResult.textContent = err.message;
+    }
+  });
+
   app.hidden = false;
   load().catch((err) => say(err.message, 'error'));
+  checkEmail();
 })();

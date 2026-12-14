@@ -1,54 +1,27 @@
-/* Email updates: a small, non-blocking card in the corner of the page.
-   - Appears once per visit, after 20 seconds or half way down the page.
-   - Closing it keeps it away for 30 days; subscribing keeps it away for good
-     (remembered in this browser's local storage, no cookies).
-   - Never shown to visitors who prefer it not to move about, beyond a fade. */
+/* Email updates.
+   - A small card in the corner of every page, a few seconds after it opens.
+   - Closing it hides it for 7 days in this browser; subscribing hides it for
+     good (local storage, no cookies).
+   - Any form marked data-subscribe-form (the home page has one) works the
+     same way, and any [data-subscribe-open] button opens the card. */
 (() => {
   'use strict';
   const KEY = 'sp-subscribe';
-  const SESSION = 'sp-subscribe-shown';
   const DAY = 86400000;
-  let state = null;
-  try { state = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch { state = null; }
-  if (state && (state.done || (state.closed && Date.now() - state.closed < 30 * DAY))) return;
-  try { if (sessionStorage.getItem(SESSION)) return; } catch { /* private mode: show once per page */ }
+  const DELAY = 4000;
   if (!window.fetch || location.pathname.startsWith('/admin')) return;
 
+  let state = null;
+  try { state = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch { state = null; }
   const remember = (v) => { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch { /* ignore */ } };
-  let shown = false;
-  let openedAt = 0;
+  const quiet = () => Boolean(state && (state.done || (state.closed && Date.now() - state.closed < 7 * DAY)));
 
-  function build() {
-    const box = document.createElement('section');
-    box.className = 'sub';
-    box.setAttribute('role', 'dialog');
-    box.setAttribute('aria-modal', 'false');
-    box.setAttribute('aria-labelledby', 'sub-title');
-    box.innerHTML = `
-<button class="sub__close" type="button" aria-label="Close">×</button>
-<h2 class="sub__title" id="sub-title">Stay Updated with My Latest Work</h2>
-<p class="sub__text">Subscribe to receive updates whenever I publish new articles, industry research, insights and professional content related to AdTech, MarTech, OOH, DOOH and emerging technology.</p>
-<form class="sub__form" novalidate>
-  <label class="visually-hidden" for="sub-email">Email address</label>
-  <input id="sub-email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com" required maxlength="254">
-  <div class="sub__hp" aria-hidden="true"><label for="sub-website">Leave this empty</label><input id="sub-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
-  <button class="btn" type="submit">Subscribe</button>
-</form>
-<p class="sub__msg" role="status" aria-live="polite"></p>
-<p class="sub__privacy">I’ll only use your email to send these updates. You’ll be asked to confirm, and every email has a one-click unsubscribe link.</p>`;
-    document.body.append(box);
-    const form = box.querySelector('form');
-    const input = form.elements.email;
-    const msg = box.querySelector('.sub__msg');
-    const btn = form.querySelector('button');
-    const close = () => {
-      box.classList.remove('is-in');
-      setTimeout(() => box.remove(), 250);
-      document.removeEventListener('keydown', onKey);
-    };
-    const onKey = (e) => { if (e.key === 'Escape') { remember({ closed: Date.now() }); close(); } };
-    document.addEventListener('keydown', onKey);
-    box.querySelector('.sub__close').addEventListener('click', () => { remember({ closed: Date.now() }); close(); });
+  // Sends a form's address. Shared by the card and the home page form.
+  function wire(form, msg, onDone) {
+    const input = form.querySelector('input[type="email"]');
+    const btn = form.querySelector('button[type="submit"]');
+    const hp = form.querySelector('input[name="website"]');
+    const openedAt = Date.now();
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       msg.dataset.tone = '';
@@ -67,36 +40,73 @@
         const res = await fetch('/api/subscribe', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email, website: form.elements.website.value, elapsed: Date.now() - openedAt }),
+          body: JSON.stringify({ email, website: hp ? hp.value : '', elapsed: Date.now() - openedAt }),
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok || !data.ok) throw new Error(data.error || 'Something went wrong. Please try again later.');
-        remember({ done: Date.now() });
+        state = { done: Date.now() };
+        remember(state);
         msg.dataset.tone = 'ok';
         msg.textContent = data.message;
         form.hidden = true;
+        if (onDone) onDone();
       } catch (err) {
         msg.dataset.tone = 'error';
         msg.textContent = err.message;
         btn.disabled = false;
       }
     });
-    return box;
   }
 
-  function show() {
-    if (shown || document.querySelector('.site-nav.is-open')) return;
-    shown = true;
-    window.removeEventListener('scroll', onScroll);
-    try { sessionStorage.setItem(SESSION, '1'); } catch { /* ignore */ }
-    const box = build();
-    openedAt = Date.now();
-    requestAnimationFrame(() => box.classList.add('is-in'));
+  let box = null;
+  function show({ focus = false } = {}) {
+    if (box) { if (focus) box.querySelector('input[type="email"]')?.focus(); return; }
+    box = document.createElement('section');
+    box.className = 'sub';
+    box.setAttribute('role', 'dialog');
+    box.setAttribute('aria-modal', 'false');
+    box.setAttribute('aria-labelledby', 'sub-title');
+    box.innerHTML = `
+<button class="sub__close" type="button" aria-label="Close">×</button>
+<h2 class="sub__title" id="sub-title">Stay Updated with My Latest Work</h2>
+<p class="sub__text">Subscribe to receive updates whenever I publish new articles, industry research, insights and professional content related to AdTech, MarTech, OOH, DOOH and emerging technology.</p>
+<form class="sub__form" novalidate>
+  <label class="visually-hidden" for="sub-email">Email address</label>
+  <input id="sub-email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com" required maxlength="254">
+  <div class="sub__hp" aria-hidden="true"><label for="sub-website">Leave this empty</label><input id="sub-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+  <button class="btn" type="submit">Subscribe</button>
+</form>
+<p class="sub__msg" role="status" aria-live="polite"></p>
+<p class="sub__privacy">I’ll only use your email to send these updates. You’ll be asked to confirm, and every email has a one-click unsubscribe link.</p>`;
+    document.body.append(box);
+    const el = box;
+    const close = (byVisitor) => {
+      if (byVisitor && !(state && state.done)) { state = { closed: Date.now() }; remember(state); }
+      el.classList.remove('is-in');
+      setTimeout(() => el.remove(), 250);
+      document.removeEventListener('keydown', onKey);
+      box = null;
+    };
+    const onKey = (e) => { if (e.key === 'Escape') close(true); };
+    document.addEventListener('keydown', onKey);
+    el.querySelector('.sub__close').addEventListener('click', () => close(true));
+    wire(el.querySelector('form'), el.querySelector('.sub__msg'));
+    requestAnimationFrame(() => el.classList.add('is-in'));
+    if (focus) el.querySelector('input[type="email"]').focus();
   }
-  const onScroll = () => {
-    const h = document.documentElement.scrollHeight - innerHeight;
-    if (h > 0 && scrollY / h > 0.5) show();
-  };
-  window.addEventListener('scroll', onScroll, { passive: true });
-  setTimeout(show, 20000);
+
+  document.querySelectorAll('[data-subscribe-form]').forEach((form) => {
+    const msg = form.parentElement.querySelector('[data-subscribe-msg]');
+    wire(form, msg);
+  });
+  document.querySelectorAll('[data-subscribe-open]').forEach((b) => { b.hidden = false; b.addEventListener('click', () => show({ focus: true })); });
+
+  if (!quiet()) {
+    setTimeout(() => {
+      if (quiet() || document.querySelector('.site-nav.is-open')) return;
+      const active = document.activeElement;
+      if (active && active.matches('[data-subscribe-form] input')) return; // already subscribing on the page
+      show();
+    }, DELAY);
+  }
 })();

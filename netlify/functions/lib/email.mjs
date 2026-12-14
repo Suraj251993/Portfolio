@@ -8,7 +8,7 @@
 //                    The domain must be verified in Resend.
 //   EMAIL_REPLY_TO   optional reply-to address.
 
-import { env } from './env.mjs';
+import { env, deployContext } from './env.mjs';
 
 let transport = null;
 export const setTransport = (t) => { transport = t; }; // tests
@@ -18,6 +18,10 @@ export async function sendEmail({ to, subject, html, text, headers = {}, idempot
   if (transport) return transport({ to, subject, html, text, headers, idempotencyKey });
   const key = env('RESEND_API_KEY');
   const from = env('EMAIL_FROM', 'Suraj Prakash <updates@surajpmportfolio.com>');
+  if (!key && deployContext() !== 'dev') {
+    console.error(`[email] not sent to ${to}: RESEND_API_KEY is not available to this ${deployContext()} deploy. Check the variable's scopes (Functions) and deploy contexts in Netlify, then redeploy.`);
+    return { ok: false, retry: true, error: 'RESEND_API_KEY is not set for this deploy' };
+  }
   if (!key) {
     outbox.push({ to, subject, text, headers, idempotencyKey, at: new Date().toISOString() });
     if (outbox.length > 50) outbox.shift();
@@ -35,10 +39,12 @@ export async function sendEmail({ to, subject, html, text, headers = {}, idempot
       body: JSON.stringify(body),
     });
   } catch (err) {
+    console.error(`[email] could not reach Resend: ${err.message}`);
     return { ok: false, retry: true, error: `network: ${err.message}` };
   }
   const data = await res.json().catch(() => ({}));
   if (res.ok) return { ok: true, id: data.id };
+  console.error(`[email] Resend refused the email to ${to} (HTTP ${res.status}): ${data?.name || ''} ${data?.message || ''}`);
   // 429 = rate or daily limit, 5xx = their problem: try again later.
   return { ok: false, retry: res.status === 429 || res.status >= 500, status: res.status, error: data?.message || `HTTP ${res.status}` };
 }
@@ -129,4 +135,21 @@ ${button(item.url, READ[kind])}
     footerHtml: `You’re receiving this because you subscribed to updates from Suraj Prakash. <a href="${esc(unsubscribeUrl)}" style="color:#635b54;">Unsubscribe</a> with one click.`,
   });
   return { subject, text, html };
+}
+
+// For the email check in Book Management: is a key set, and what does Resend
+// say about the sending domain? (A key limited to sending can't list domains;
+// that is reported as such, not as an error.)
+export async function emailStatus() {
+  const key = env('RESEND_API_KEY');
+  const from = env('EMAIL_FROM', 'Suraj Prakash <updates@surajpmportfolio.com>');
+  const out = { context: deployContext(), keySet: Boolean(key), from, domains: null, note: '' };
+  if (!key) { out.note = 'RESEND_API_KEY is not available to the functions of this deploy.'; return out; }
+  try {
+    const res = await fetch('https://api.resend.com/domains', { headers: { Authorization: `Bearer ${key}` } });
+    const data = await res.json().catch(() => ({}));
+    if (res.ok) out.domains = (data.data || []).map((d) => ({ name: d.name, status: d.status }));
+    else out.note = `Resend answered HTTP ${res.status}: ${data?.message || data?.name || ''}`.trim();
+  } catch (err) { out.note = `Could not reach Resend: ${err.message}`; }
+  return out;
 }
