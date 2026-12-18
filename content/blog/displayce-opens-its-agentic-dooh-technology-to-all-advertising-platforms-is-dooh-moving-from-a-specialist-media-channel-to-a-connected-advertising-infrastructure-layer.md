@@ -1,7 +1,5 @@
 ---
-title: DISPLAYCE OPENS ITS AGENTIC DOOH TECHNOLOGY TO ALL ADVERTISING PLATFORMS
-  -   Is DOOH Moving From a Specialist Media Channel to a Connected Advertising
-  Infrastructure Layer?
+title: "DISPLAYCE OPENS ITS AGENTIC DOOH TECHNOLOGY TO ALL ADVERTISING PLATFORMS - Is DOOH Moving From a Specialist Media Channel to a Connected Advertising Infrastructure Layer?"
 status: published
 date: 2026-12-18
 category: Analysis

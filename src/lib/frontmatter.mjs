@@ -131,10 +131,12 @@ export function parseYaml(src, file = 'post') {
       }
       continue;
     }
-    // A plain scalar can continue on more-indented lines.
+    // A plain scalar can continue on more-indented lines, including ones that
+    // start with "- " (the CMS wraps long titles that way); after a value on
+    // the key line they are text, not list items.
     let value = rest;
     if (!/^["'[]/.test(value)) {
-      while (i < lines.length && /^\s+\S/.test(lines[i]) && !/^\s+-\s/.test(lines[i])) { value += ' ' + lines[i].trim(); i++; }
+      while (i < lines.length && /^\s+\S/.test(lines[i])) { value += ' ' + lines[i].trim().replace(/^-\s+/, '- '); i++; }
     } else if (value.startsWith('"') && !/"\s*(#.*)?$/.test(value.slice(1))) {
       // A double-quoted string folded over several lines.
       while (i < lines.length) { value += ' ' + lines[i].trim(); i++; if (/"\s*(#.*)?$/.test(lines[i - 1])) break; }
